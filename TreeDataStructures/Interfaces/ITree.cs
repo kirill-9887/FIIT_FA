@@ -16,5 +16,3 @@ public interface ITree<TKey, TValue> : IDictionary<TKey, TValue>
     
     IComparer<TKey> Comparer { get; }
 }
-
-    

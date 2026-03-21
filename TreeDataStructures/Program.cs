@@ -1,6 +1,7 @@
 ﻿// тут можно что-то тестировать
 using TreeDataStructures.Implementations.BST;
 using TreeDataStructures.Implementations.AVL;
+using TreeDataStructures.Implementations.Treap;
 
 void TestBST()
 {
@@ -120,5 +121,22 @@ void TestAVL()
     tree.Print();
 }
 
-TestBST();
+void TestTreap()
+{
+    var tree = new Treap<int, int>();
+    for (int i = 0; i < 100; ++i)
+    {
+        tree.Add(i, i);
+    }
+    tree.Print();
+    Console.WriteLine();
+    for (int i = 0; i < 99; ++i)
+    {
+        tree.Remove(i);
+    }
+    tree.Print();
+}
+
+// TestBST();
 // TestAVL();
+TestTreap();
