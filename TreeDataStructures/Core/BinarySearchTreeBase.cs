@@ -45,57 +45,38 @@ public abstract class BinarySearchTreeBase<TKey, TValue, TNode>(IComparer<TKey>?
     {
         // "Implement standard BST add logic using <CreateNode(key, value)> and OnNodeAdded(newNode)"
         TNode new_node = CreateNode(key, value);
+        if (Root == null) {
+            Root = new_node;
+            Count = 1;
+        }
         TNode? x = Root;
-        while (x != null)
-        {
-            if (Comparer.Compare(new_node.Key, x.Key) > 0)
-            {
-                if (x.Right != null)
-                {
+        while (x != null) {
+            if (Comparer.Compare(new_node.Key, x.Key) > 0) {
+                if (x.Right != null) {
                     x = x.Right;
-                }
-                else
-                {
+                } else {
                     new_node.Parent = x;
                     x.Right = new_node;
-                    this.Count++;
+                    Count++;
                     break;
                 }
-            }
-            else if (Comparer.Compare(new_node.Key, x.Key) < 0)
-            {
-                if (x.Left != null)
-                {
+            } else if (Comparer.Compare(new_node.Key, x.Key) < 0) {
+                if (x.Left != null) {
                     x = x.Left;
-                }
-                else
-                {
+                } else {
                     new_node.Parent = x;
                     x.Left = new_node;
-                    this.Count++;
+                    Count++;
                     break;
                 }
-            }
-            else
-            {
+            } else {
                 Transplant(x, new_node);
                 new_node.Left = x.Left;
-                if (new_node.Left != null)
-                {
-                    new_node.Left.Parent = new_node;
-                }
+                new_node.Left?.Parent = new_node;
                 new_node.Right = x.Right;
-                if (new_node.Right != null)
-                {
-                    new_node.Right.Parent = new_node;
-                }
+                new_node.Right?.Parent = new_node;
                 break;
             }
-        }
-        if (x == null)
-        {
-            Root = new_node;
-            this.Count = 1;
         }
         OnNodeAdded(new_node);
     }
@@ -104,50 +85,38 @@ public abstract class BinarySearchTreeBase<TKey, TValue, TNode>(IComparer<TKey>?
     public virtual bool Remove(TKey key)
     {
         TNode? node = FindNode(key);
-        if (node == null) { return false; }
-
-        RemoveNode(node);
-        this.Count--;
-        if (Count == 0) {
-            Root = null;
+        if (node == null) {
+            return false;
         }
+        RemoveNode(node);
+        Count--;
         return true;
     }
     
-    
+
     protected virtual void RemoveNode(TNode node)
     {
         // "Implement standard BST delete logic using Transplant helper"
         TNode? parent = node.Parent;
-        TNode? new_child = null;
-        if (node.Left == null)
-        {
+        TNode? new_child;
+        if (node.Left == null) {
             new_child = node.Right;
             Transplant(node, new_child);
-        }
-        else if (node.Right == null)
-        {
+        } else if (node.Right == null) {
             new_child = node.Left;
             Transplant(node, new_child);
-        }
-        else
-        {
+        } else {
             new_child = node.Right;
-            while (new_child.Left != null)
-            {
+            while (new_child.Left != null) {
                 new_child = new_child.Left;
             }
             Transplant(new_child, new_child.Right);
             Transplant(node, new_child);
             new_child.Right = node.Right;
-            if (new_child.Right != null)
-            {
-                new_child.Right.Parent = new_child;
-            }
+            new_child.Right?.Parent = new_child;
             new_child.Left = node.Left;
             new_child.Left.Parent = new_child;
         }
-        node.Parent = node.Left = node.Right = null;
         OnNodeRemoved(parent, new_child);
     }
 
@@ -206,39 +175,47 @@ public abstract class BinarySearchTreeBase<TKey, TValue, TNode>(IComparer<TKey>?
         return null;
     }
 
-    protected void RotateLeft(TNode x)
+    protected virtual void RotateLeft(TNode x)
     {
+        if (x == null || x.Right == null) return;
         TNode y = x.Right;
         x.Right = y.Left;
         y.Left = x;
 
-        if (x.Right != null) { x.Right.Parent = x; }
-        if (x.Parent == null)
-        {
-            Root = y;
+        if (x.Right != null) {
+            x.Right.Parent = x;
         }
-        else
-        {
-            if (x.IsLeftChild) x.Parent.Left = y; else x.Parent.Right = y;
+        if (x.Parent == null) {
+            Root = y;
+        } else {
+            if (x.IsLeftChild) {
+                x.Parent.Left = y;
+            } else {
+                x.Parent.Right = y;
+            }
         }
         y.Parent = x.Parent;
         x.Parent = y;
     }
 
-    protected void RotateRight(TNode y)
+    protected virtual void RotateRight(TNode y)
     {
+        if (y == null || y.Left == null) return;
         TNode x = y.Left;
         y.Left = x.Right;
         x.Right = y;
 
-        if (y.Left != null) { y.Left.Parent = y; }
-        if (y.Parent == null)
-        {
-            Root = x;
+        if (y.Left != null) {
+            y.Left.Parent = y;
         }
-        else
-        {
-            if(y.IsRightChild) y.Parent.Right = x; else y.Parent.Left = x;
+        if (y.Parent == null) {
+            Root = x;
+        } else {
+            if (y.IsRightChild) {
+                y.Parent.Right = x;
+            } else {
+                y.Parent.Left = x;
+            }
         }
         x.Parent = y.Parent;
         y.Parent = x;
@@ -246,38 +223,41 @@ public abstract class BinarySearchTreeBase<TKey, TValue, TNode>(IComparer<TKey>?
     
     protected void RotateBigLeft(TNode x)
     {
+        if (x == null || x.Right == null) return;
         RotateRight(x.Right);
         RotateLeft(x);
     }
     
     protected void RotateBigRight(TNode y)
     {
+        if (y == null || y.Left == null) return;
         RotateLeft(y.Left);
         RotateRight(y);
     }
     
     protected void RotateDoubleLeft(TNode x)
     {
-        throw new NotImplementedException();
+        if (x == null) return;
+        RotateLeft(x);
+        if (x.Parent != null)
+            RotateLeft(x.Parent);
     }
     
     protected void RotateDoubleRight(TNode y)
     {
-        throw new NotImplementedException();
+        if (y == null) return;
+        RotateRight(y);
+        if (y.Parent != null)
+            RotateRight(y.Parent);
     }
     
     protected void Transplant(TNode u, TNode? v)
     {
-        if (u.Parent == null)
-        {
+        if (u.Parent == null) {
             Root = v;
-        }
-        else if (u.IsLeftChild)
-        {
+        } else if (u.IsLeftChild) {
             u.Parent.Left = v;
-        }
-        else
-        {
+        } else {
             u.Parent.Right = v;
         }
         v?.Parent = u.Parent;

@@ -16,55 +16,43 @@ public class AvlTree<TKey, TValue> : BinarySearchTreeBase<TKey, TValue, AvlNode<
         return left_height - right_height;
     }
 
-    protected void RotateLeft(AvlNode<TKey, TValue> x)
+    protected override void RotateLeft(AvlNode<TKey, TValue> x)
     {        
         base.RotateLeft(x);
         x.UpdateHeight();
-        x.Parent.UpdateHeight();
+        x.Parent?.UpdateHeight();
     }
 
-    protected void RotateRight(AvlNode<TKey, TValue> y)
+    protected override void RotateRight(AvlNode<TKey, TValue> y)
     {        
         base.RotateRight(y);
         y.UpdateHeight();
-        y.Parent.UpdateHeight();
+        y.Parent?.UpdateHeight();
     }
     
     protected override void OnNodeAdded(AvlNode<TKey, TValue> newNode)
     {
         AvlNode<TKey, TValue>? node = newNode.Parent;
-        while (node != null)
-        {
+        while (node != null) {
             node.UpdateHeight();
             int diff = GetDiff(node);
-            if (diff == -2 || diff == 2)
-            {
-                if (diff == -2)
-                {
-                    if (GetDiff(node.Right) <= 0)
-                    {
+            if (diff == -2 || diff == 2) {
+                if (diff == -2) {
+                    if (GetDiff(node.Right) <= 0) {
                         RotateLeft(node);
-                    }
-                    else
-                    {
+                    } else {
                         RotateBigLeft(node);
                     }
-                }
-                else
-                {
-                    if (GetDiff(node.Left) >= 0)
-                    {
+                } else {
+                    if (GetDiff(node.Left) >= 0) {
                         RotateRight(node);
-                    }
-                    else
-                    {
+                    } else {
                         RotateBigRight(node);
                     }
                 }
                 break;
             }
-            if (diff == 0)
-            {
+            if (diff == 0) {
                 break;
             }
             node = node.Parent;
@@ -74,39 +62,27 @@ public class AvlTree<TKey, TValue> : BinarySearchTreeBase<TKey, TValue, AvlNode<
     protected override void OnNodeRemoved(AvlNode<TKey, TValue>? parent, AvlNode<TKey, TValue>? child)
     {
         AvlNode<TKey, TValue>? node = child ?? parent;
-        while (node != null)
-        {
+        while (node != null) {
             node.UpdateHeight();
             int diff = GetDiff(node);
-            if (diff == -2 || diff == 2)
-            {
-                if (diff == -2)
-                {
-                    if (GetDiff(node.Right) <= 0)
-                    {
+            if (diff == -2 || diff == 2) {
+                if (diff == -2) {
+                    if (GetDiff(node.Right) <= 0) {
                         RotateLeft(node);
-                    }
-                    else
-                    {
+                    } else {
                         RotateBigLeft(node);
                     }
-                }
-                else
-                {
-                    if (GetDiff(node.Left) >= 0)
-                    {
+                } else {
+                    if (GetDiff(node.Left) >= 0) {
                         RotateRight(node);
-                    }
-                    else
-                    {
+                    } else {
                         RotateBigRight(node);
                     }
                 }
                 node = node.Parent;
                 diff = GetDiff(node);
             }
-            if (diff == -1 || diff == 1)
-            {
+            if (diff == -1 || diff == 1) {
                 break;
             }
             node = node.Parent;
