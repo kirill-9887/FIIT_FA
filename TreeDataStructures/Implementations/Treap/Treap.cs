@@ -66,10 +66,16 @@ public class Treap<TKey, TValue> : BinarySearchTreeBase<TKey, TValue, TreapNode<
     
     public override void Add(TKey key, TValue value)
     {
-        var node = CreateNode(key, value);
+        var node = FindNode(key);
+        if (node != null) {
+            node.Value = value;
+            return;
+        }
+        node = CreateNode(key, value);
         var (left, right) = Split(Root, key);
         left = Merge(left, node);
         Root = Merge(left, right);
+        Count++;
         OnNodeAdded(node);
     }
 
@@ -77,19 +83,14 @@ public class Treap<TKey, TValue> : BinarySearchTreeBase<TKey, TValue, TreapNode<
     {
         var (left, right) = Split(Root, key);
         var removed_node = right;
-        while (removed_node?.Left != null)
-        {
+        while (removed_node?.Left != null) {
             removed_node = removed_node.Left;
         }
         bool result = false;
-        if (removed_node != null && Comparer.Compare(removed_node.Key, key) == 0)
-        {
-            if (removed_node != right)
-            {
-                removed_node.Parent.Left = null;
-            }
-            else
-            {
+        if (removed_node != null && Comparer.Compare(removed_node.Key, key) == 0) {
+            if (removed_node != right) {
+                removed_node.Parent?.Left = null;
+            } else {
                 right = null;
             }
             var mid = removed_node.Right;
@@ -98,6 +99,7 @@ public class Treap<TKey, TValue> : BinarySearchTreeBase<TKey, TValue, TreapNode<
             result = true;
         }
         Root = Merge(left, right);
+        Count--;
         return result;
     }
 
