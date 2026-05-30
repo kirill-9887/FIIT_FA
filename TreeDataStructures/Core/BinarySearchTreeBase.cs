@@ -309,9 +309,9 @@ public abstract class BinarySearchTreeBase<TKey, TValue, TNode>(IComparer<TKey>?
     private IEnumerable<TreeEntry<TKey, TValue>>  PreOrderReverseTraversal(TNode? node, int depth = 0)
     {
         if (node == null) {  yield break; }
+        yield return new TreeEntry<TKey, TValue>(node.Key, node.Value, depth);
         foreach (var entry in PreOrderReverseTraversal(node.Right, depth + 1)) { yield return entry; }
         foreach (var entry in PreOrderReverseTraversal(node.Left, depth + 1)) { yield return entry; }
-        yield return new TreeEntry<TKey, TValue>(node.Key, node.Value, depth);
     }
 
     public IEnumerable<TreeEntry<TKey, TValue>>  PostOrderReverse() => PostOrderReverseTraversal(Root);
@@ -319,9 +319,9 @@ public abstract class BinarySearchTreeBase<TKey, TValue, TNode>(IComparer<TKey>?
     private IEnumerable<TreeEntry<TKey, TValue>>  PostOrderReverseTraversal(TNode? node, int depth = 0)
     {
         if (node == null) {  yield break; }
-        yield return new TreeEntry<TKey, TValue>(node.Key, node.Value, depth);
         foreach (var entry in PostOrderReverseTraversal(node.Right, depth + 1)) { yield return entry; }
         foreach (var entry in PostOrderReverseTraversal(node.Left, depth + 1)) { yield return entry; }
+        yield return new TreeEntry<TKey, TValue>(node.Key, node.Value, depth);
     }
     
     /// <summary>
